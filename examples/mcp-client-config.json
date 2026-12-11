@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "personal-ai-hub": {
+      "command": "D:/AI-Hub/ai-hub-mcp/.venv/Scripts/ai-hub.exe",
+      "args": [],
+      "env": {}
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "action": "open",
+    "tab": "pubmed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/"
+  },
+  {
+    "action": "type",
+    "tab": "pubmed",
+    "selector": "#id_term",
+    "text": "maribavir cytomegalovirus"
+  },
+  {
+    "action": "press",
+    "tab": "pubmed",
+    "selector": "#id_term",
+    "key": "Enter",
+    "confirm_action": true
+  },
+  {
+    "action": "wait",
+    "seconds": 3
+  },
+  {
+    "action": "read",
+    "tab": "pubmed",
+    "max_chars": 10000
+  },
+  {
+    "action": "screenshot",
+    "tab": "pubmed",
+    "filename": "pubmed-search.png"
+  }
+]

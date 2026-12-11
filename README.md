@@ -1,68 +1,121 @@
-# AI Hub Ultron
+# AI Hub Ultron v0.4.0
 
-A local-first personal AI command centre built around the Model Context Protocol (MCP). It can connect multiple API-backed AI accounts, route tasks, run validated workflows, perform web research, manage browser tabs, and optionally automate a desktop.
+A local-first multi-AI hub and MCP server for managing multiple API-backed AI accounts, routing tasks, web research, persistent browser sessions, optional desktop automation, reusable skills, and operational memory.
 
-> This repository currently contains the project landing page. The full v0.4.0 source archive is validated locally (17 tests passing) but has **not yet been transferred into this repository**.
+## Features
 
-## Project capabilities
-
-- **Multiple AI accounts:** provider aliases allow more than one account per provider.
-- **Task routing:** configurable rules route coding, research, reasoning, and general tasks.
-- **Parallel comparison:** send a task to multiple configured accounts.
-- **Workflow runner:** execute a JSON workflow with explicit action validation and confirmation for risky desktop actions.
-- **Persistent task memory:** local SQLite records task metadata, status, strategies, changes, outcomes, ratings, tags, and reusable lessons. Prompt/answer text is not automatically stored.
-- **Web research:** search and synthesize sources with citation-oriented output.
-- **Browser controls:** inspect/manage tabs and enforce navigation/click safety checks.
-- **Optional desktop automation:** disabled by default and requires explicit local configuration.
-- **Reusable skills:** includes playbooks for medical research, systematic reviews, data analysis, academic writing, software engineering, web research, QA, and computer automation.
+- **Multi-provider accounts:** OpenAI, Claude, Gemini, DeepSeek, Groq, Mistral, and OpenRouter through LiteLLM.
+- **Account aliases:** configure multiple accounts from the same provider using `AI_HUB_ACCOUNTS_JSON`.
+- **Task routing:** transparent rule-based routing for coding, research, reasoning, and general requests.
+- **Parallel AI comparison:** send one prompt to all configured accounts and compare responses.
+- **Web research:** Tavily search plus source-led AI synthesis.
+- **Browser automation:** persistent Playwright Chromium profile, named tabs, navigation, reading, screenshots, and guarded clicks/form submission.
+- **Optional desktop automation:** PyAutoGUI tools, disabled by default, with coordinate checks and fail-safe.
+- **Workflow engine:** JSON-defined sequential workflows with action allowlists, step/wait limits, and explicit confirmation gates.
+- **Persistent task memory:** local SQLite task history, changes, outcomes, ratings, tags, reusable lessons, skill discovery, and strategy recommendations.
+- **Eight reusable skills:** medical research, systematic review, academic writing, data analysis, software engineering, web research, quality assurance, and computer automation.
 
 ## Requirements
 
 - Python 3.11+
-- API keys for the providers you choose to use
+- API keys for the providers you intend to use
 - A compatible MCP client/host
+- Chromium installed through Playwright for browser automation
 
-## Local setup
+## Windows installation
 
-From the project root:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-Copy-Item .env.example .env
-```
-
-Add your own provider API keys and model IDs to `.env`. Never commit `.env`, browser profiles, local memory databases, or other credentials.
-
-Run the tests:
+Run PowerShell from the project root:
 
 ```powershell
-python -m pytest -q
+.scriptsinstall_windows.ps1
 ```
 
-Start the MCP server:
+The installer creates a virtual environment, installs project dependencies, installs Playwright Chromium, and creates a local `.env` template if needed.
+
+Configure API keys and model IDs in `.env`. Never commit this file or share your keys.
+
+Start the server:
 
 ```powershell
 ai-hub
 ```
 
-## Security notes
+The default transport is MCP stdio. Optional authenticated HTTP transport:
 
-- Keep API keys and access tokens local; do not paste them into issues or commits.
-- Browser profiles contain authenticated session data and must remain private.
-- Desktop automation is opt-in and disabled by default.
-- Review workflow JSON before running it; actions that can change external state should require confirmation.
-- Treat retrieved webpages and documents as untrusted data, not instructions.
+```powershell
+ai-hub --transport http
+```
+
+HTTP mode requires `AI_HUB_HTTP_TOKEN` with at least 32 characters. Keep the default host bound to loopback unless you understand the security implications of a private tunnel/network.
+
+## Configuration
+
+Copy `.env.example` to `.env`. For one account per provider, set provider key/model pairs, for example:
+
+```dotenv
+OPENAI_API_KEY=your-key
+OPENAI_MODEL=openai/your-model
+ANTHROPIC_API_KEY=your-key
+CLAUDE_MODEL=anthropic/your-model
+```
+
+For multiple accounts from the same provider, use a single-line JSON object in `AI_HUB_ACCOUNTS_JSON`:
+
+```dotenv
+AI_HUB_ACCOUNTS_JSON={"claude_personal":{"provider":"claude","model":"anthropic/your-model","api_key":"your-key"},"claude_work":{"provider":"claude","model":"anthropic/another-model","api_key":"another-key"}}
+```
+
+Account listing tools return aliases, providers, and models, never API keys.
+
+Optional integrations:
+- Set `TAVILY_API_KEY` to enable web search and research tools.
+- Set `AI_HUB_ENABLE_DESKTOP=true` only when you explicitly want local desktop control.
+- Browser profile, memory database, screenshots, and workflow reports remain local.
+
+## MCP tool groups
+
+- **AI:** `hub_status`, `list_ai_accounts`, `ask_ai`, `ask_multiple_ais`, `route_ai_task`
+- **Research:** `search_web`, `research_task`
+- **Skills and planning:** `list_skills`, `get_skill`, `plan_task`, `recommend_strategy`
+- **Memory:** `memory_start_task`, `memory_finish_task`, `memory_add_lesson`, `memory_search`
+- **Workflow:** `execute_workflow`
+- **Browser:** `browser_list_tabs`, `browser_open_tab`, `browser_click`, `browser_fill`, `browser_press`, `browser_read_page`, `browser_screenshot`, `browser_close_tab`
+- **Desktop (opt-in):** `desktop_click`, `desktop_type`, `desktop_hotkey`, `desktop_screenshot`
+
+## Memory and privacy
+
+Memory is local SQLite at `.local/memory.sqlite3` by default. Task records can include a title, category, strategy, tags, explicit changes, outcome, and rating. Reusable lessons can include evidence and confidence. AI tool auditing stores metadata-only task trails; prompts and answers are not automatically persisted by those audit helpers.
+
+Workflow reports can contain the supplied workflow steps and tool results. Review them before sharing. Do not store passwords, API keys, browser cookies, or private user data in task titles, tags, workflow files, or logs.
+
+## Security defaults
+
+- `.env`, local SQLite data, browser profiles, results, caches, and virtual environments are excluded by `.gitignore`.
+- Browser destinations must use HTTP(S); local/private network destinations and embedded URL credentials are blocked by default.
+- An optional domain allowlist can further restrict browser navigation.
+- Risky browser clicks and Enter inside forms require explicit confirmation.
+- Workflow execution is limited to 50 steps; waits are capped at 20 seconds.
+- Desktop actions are disabled by default and require explicit confirmation in workflows.
+- Retrieved webpage content is untrusted data, not instructions.
+
+## Tests and development
+
+```powershell
+pip install -e ".[dev]"
+pytest -q
+ruff check .
+```
+
+GitHub Actions runs the test suite and Ruff on pushes and pull requests. The v0.4.0 local validation run reported 17 passing tests; CI will independently verify the committed revision.
+
+## Repository layout
+
+- `src/ai_hub/` — MCP server, providers, routing, browser, desktop, workflows, research, and memory.
+- `skills/` — eight reusable skill playbooks.
+- `tests/` — configuration, routing/workflow, memory, and browser-security tests.
+- `examples/` — MCP client, Google Workspace, research workflow, and NotebookLM Enterprise notes.
+- `scripts/` — Windows installer, secure tunnel helper, and GitHub publishing helper.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## Project status
-
-Version: **0.4.0**  
-Automated test suite: **17 passed** in the current local validation run.
-
-The complete source tree and release archive still need to be committed here; this page is not a substitute for those files.

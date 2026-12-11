@@ -1,0 +1,12 @@
+[
+  {
+    "action": "research",
+    "query": "Search for recent clinical studies on the user's topic, compare findings, and identify evidence gaps",
+    "provider": "auto",
+    "max_results": 8
+  },
+  {
+    "action": "ask_multiple",
+    "question": "Critically appraise the search synthesis above. Identify unsupported conclusions and missing evidence."
+  }
+]
