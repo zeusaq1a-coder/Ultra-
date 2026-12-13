@@ -8,6 +8,7 @@ from typing import Any
 from playwright.sync_api import BrowserContext, sync_playwright
 
 from . import browser
+from .config import settings
 
 
 _PROVIDER_URLS = {
@@ -26,7 +27,7 @@ class AccountProfileManager:
     """
 
     def __init__(self) -> None:
-        self.root = Path("./.local/ai-account-profiles").expanduser().resolve()
+        self.root = (settings.browser_profile.expanduser().resolve().parent / "ai-account-profiles")
         self._playwright = None
         self._contexts: dict[str, BrowserContext] = {}
 
