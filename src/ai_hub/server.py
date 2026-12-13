@@ -279,7 +279,10 @@ def run_http() -> None:
     @asynccontextmanager
     async def lifespan(_app):
         async with mcp.session_manager.run():
-            yield
+            try:
+                yield
+            finally:
+                account_profiles.account_profiles.close_all()
 
     mcp_app = mcp.streamable_http_app()
     app = Starlette(routes=[Mount("/", app=mcp_app)],
@@ -295,7 +298,10 @@ def main() -> None:
     if args.transport == "http":
         run_http()
     else:
-        mcp.run(transport="stdio")
+        try:
+            mcp.run(transport="stdio")
+        finally:
+            account_profiles.account_profiles.close_all()
 
 
 if __name__ == "__main__":
