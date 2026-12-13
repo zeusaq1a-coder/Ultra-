@@ -82,6 +82,25 @@ Optional integrations:
 - **Browser:** `browser_list_tabs`, `browser_open_tab`, `browser_click`, `browser_fill`, `browser_press`, `browser_read_page`, `browser_screenshot`, `browser_close_tab`
 - **Desktop (opt-in):** `desktop_click`, `desktop_type`, `desktop_hotkey`, `desktop_screenshot`
 
+
+## Persistent consumer-account browser profiles
+
+The browser account profile manager provides isolated local Chromium profiles for manual sign-in to the official Claude, ChatGPT, and Gemini websites. Each profile is stored separately under `.local/ai-account-profiles/<provider>/<profile_id>/` and can be reused while the provider's login session remains valid.
+
+New MCP tools:
+- `browser_list_account_profiles` — list profile names and whether their browser is currently open.
+- `browser_connect_account_profile` — open an isolated persistent profile at the provider's official website for manual sign-in.
+- `browser_close_account_profile` — close the browser while preserving the local profile for later reuse.
+
+Example:
+```text
+browser_connect_account_profile(provider="claude", profile_id="personal", label="Claude personal")
+browser_connect_account_profile(provider="chatgpt", profile_id="account_2", label="ChatGPT account 2")
+browser_connect_account_profile(provider="gemini", profile_id="research", label="Gemini research")
+```
+
+This is a browser-session convenience feature, not an API adapter or a guarantee that consumer websites permit automated prompting. Users sign in themselves; ULTRON does not read, export, log, or transmit passwords, cookies, or session tokens. Do not share the `.local/ai-account-profiles/` directory, and do not commit it. Provider sign-in challenges, expiry, MFA, and usage limits remain controlled by each provider. Programmatic multi-model routing continues to use separately configured official API credentials.
+
 ## Memory and privacy
 
 Memory is local SQLite at `.local/memory.sqlite3` by default. Task records can include a title, category, strategy, tags, explicit changes, outcome, and rating. Reusable lessons can include evidence and confidence. AI tool auditing stores metadata-only task trails; prompts and answers are not automatically persisted by those audit helpers.
