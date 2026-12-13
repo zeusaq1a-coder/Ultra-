@@ -8,7 +8,6 @@ from typing import Any
 from playwright.sync_api import BrowserContext, sync_playwright
 
 from . import browser
-from .config import settings
 
 
 _PROVIDER_URLS = {
