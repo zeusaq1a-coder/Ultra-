@@ -85,11 +85,12 @@ Optional integrations:
 
 ## Persistent consumer-account browser profiles
 
-The browser account profile manager provides isolated local Chromium profiles for manual sign-in to the official Claude, ChatGPT, and Gemini websites. Each profile is stored separately under `.local/ai-account-profiles/<provider>/<profile_id>/` and can be reused while the provider's login session remains valid.
+The browser account profile manager provides isolated local Chromium profiles for manual sign-in to the official Claude, ChatGPT, and Gemini websites. Each profile is stored separately under the configured browser profile directory's sibling `ai-account-profiles/<provider>/<profile_id>/` and can be reused while the provider's login session remains valid.
 
 New MCP tools:
 - `browser_list_account_profiles` — list profile names and whether their browser is currently open.
-- `browser_connect_account_profile` — open an isolated persistent profile at the provider's official website for manual sign-in.
+- `browser_connect_account_profile` — open one isolated persistent profile at the provider's official website for manual sign-in.
+- `browser_connect_account_profiles` — open multiple isolated profiles in one setup operation; reports success/failure per account.
 - `browser_close_account_profile` — close the browser while preserving the local profile for later reuse.
 
 Example:
@@ -97,6 +98,17 @@ Example:
 browser_connect_account_profile(provider="claude", profile_id="personal", label="Claude personal")
 browser_connect_account_profile(provider="chatgpt", profile_id="account_2", label="ChatGPT account 2")
 browser_connect_account_profile(provider="gemini", profile_id="research", label="Gemini research")
+```
+
+
+Or initialize several accounts in one operation:
+```python
+browser_connect_account_profiles(profiles=[
+    {"provider": "claude", "profile_id": "claude_1", "label": "Claude account 1"},
+    {"provider": "claude", "profile_id": "claude_2", "label": "Claude account 2"},
+    {"provider": "chatgpt", "profile_id": "gpt_1", "label": "ChatGPT account 1"},
+    {"provider": "gemini", "profile_id": "google_1", "label": "Gemini account 1"},
+])
 ```
 
 This is a browser-session convenience feature, not an API adapter or a guarantee that consumer websites permit automated prompting. Users sign in themselves; ULTRON does not read, export, log, or transmit passwords, cookies, or session tokens. Do not share the `.local/ai-account-profiles/` directory, and do not commit it. Provider sign-in challenges, expiry, MFA, and usage limits remain controlled by each provider. Programmatic multi-model routing continues to use separately configured official API credentials.
