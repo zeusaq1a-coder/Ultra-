@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 
-from . import browser, desktop, memory
+from . import account_profiles, browser, desktop, memory
 from .config import settings
 from .providers import PROVIDERS, ask, ask_all, available_accounts, classify_task, route_task
 from .research import research_with_ai
@@ -149,6 +149,24 @@ def memory_search(query: str = "", category: str = "", limit: int = 10) -> dict:
 def execute_workflow(steps: list[dict], save_report: bool = True) -> dict:
     """Run a validated sequence of AI, web-search, browser, wait, and optionally confirmed desktop steps."""
     return run_workflow(steps, save_report=save_report)
+
+
+@mcp.tool()
+def browser_list_account_profiles() -> dict:
+    """List named persistent Claude, ChatGPT, and Gemini browser login profiles without exposing session data."""
+    return account_profiles.account_profiles.list_profiles()
+
+
+@mcp.tool()
+def browser_connect_account_profile(provider: str, profile_id: str, label: str = "") -> dict:
+    """Open an isolated persistent provider browser profile for manual sign-in; credentials and cookies are never exposed."""
+    return account_profiles.account_profiles.connect(provider, profile_id, label)
+
+
+@mcp.tool()
+def browser_close_account_profile(provider: str, profile_id: str) -> dict:
+    """Close a provider browser profile while preserving its local login session for later reuse."""
+    return account_profiles.account_profiles.close(provider, profile_id)
 
 
 @mcp.tool()
