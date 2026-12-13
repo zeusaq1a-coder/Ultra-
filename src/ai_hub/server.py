@@ -164,6 +164,12 @@ def browser_connect_account_profile(provider: str, profile_id: str, label: str =
 
 
 @mcp.tool()
+def browser_connect_account_profiles(profiles: list[dict]) -> dict:
+    """Open several isolated persistent Claude, ChatGPT, and Gemini profiles in one setup operation for manual sign-in."""
+    return account_profiles.account_profiles.connect_many(profiles)
+
+
+@mcp.tool()
 def browser_close_account_profile(provider: str, profile_id: str) -> dict:
     """Close a provider browser profile while preserving its local login session for later reuse."""
     return account_profiles.account_profiles.close(provider, profile_id)
