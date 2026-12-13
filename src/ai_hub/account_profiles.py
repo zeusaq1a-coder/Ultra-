@@ -111,6 +111,34 @@ class AccountProfileManager:
             "next_step": "Complete sign-in manually in the opened browser window. Do not share passwords or session cookies.",
         }
 
+    def connect_many(self, profiles: list[dict[str, str]]) -> dict:
+        """Open several named provider profiles; each account remains isolated."""
+        if not isinstance(profiles, list) or not profiles:
+            raise ValueError("Provide at least one account profile.")
+        if len(profiles) > 20:
+            raise ValueError("Connect at most 20 account profiles in one request.")
+        results = []
+        for item in profiles:
+            if not isinstance(item, dict):
+                results.append({"ok": False, "error": "Each profile must be an object."})
+                continue
+            try:
+                result = self.connect(
+                    provider=item.get("provider", ""),
+                    profile_id=item.get("profile_id", ""),
+                    label=item.get("label", ""),
+                )
+                results.append({"ok": True, **result})
+            except Exception as exc:
+                results.append({
+                    "ok": False,
+                    "provider": item.get("provider", ""),
+                    "profile_id": item.get("profile_id", ""),
+                    "error": f"{type(exc).__name__}: {exc}",
+                })
+        return {"results": results, "connected": sum(bool(x.get("ok")) for x in results),
+                "failed": sum(not x.get("ok") for x in results)}
+
     def close(self, provider: str, profile_id: str) -> dict:
         provider = (provider or "").strip().lower()
         if provider not in _PROVIDER_URLS:
