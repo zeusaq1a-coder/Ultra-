@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 
-from . import browser, desktop, memory
+from . import account_profiles, browser, desktop, memory
 from .config import settings
 from .providers import PROVIDERS, ask, ask_all, available_accounts, classify_task, route_task
 from .research import research_with_ai
@@ -152,6 +152,30 @@ def execute_workflow(steps: list[dict], save_report: bool = True) -> dict:
 
 
 @mcp.tool()
+def browser_list_account_profiles() -> dict:
+    """List named persistent Claude, ChatGPT, and Gemini browser login profiles without exposing session data."""
+    return account_profiles.account_profiles.list_profiles()
+
+
+@mcp.tool()
+def browser_connect_account_profile(provider: str, profile_id: str, label: str = "") -> dict:
+    """Open an isolated persistent provider browser profile for manual sign-in; credentials and cookies are never exposed."""
+    return account_profiles.account_profiles.connect(provider, profile_id, label)
+
+
+@mcp.tool()
+def browser_connect_account_profiles(profiles: list[dict]) -> dict:
+    """Open several isolated persistent Claude, ChatGPT, and Gemini profiles in one setup operation for manual sign-in."""
+    return account_profiles.account_profiles.connect_many(profiles)
+
+
+@mcp.tool()
+def browser_close_account_profile(provider: str, profile_id: str) -> dict:
+    """Close a provider browser profile while preserving its local login session for later reuse."""
+    return account_profiles.account_profiles.close(provider, profile_id)
+
+
+@mcp.tool()
 def browser_list_tabs() -> dict:
     """List open named Chromium tabs in the persistent local browser profile."""
     return browser.browser.list_tabs()
@@ -261,7 +285,10 @@ def run_http() -> None:
     @asynccontextmanager
     async def lifespan(_app):
         async with mcp.session_manager.run():
-            yield
+            try:
+                yield
+            finally:
+                account_profiles.account_profiles.close_all()
 
     mcp_app = mcp.streamable_http_app()
     app = Starlette(routes=[Mount("/", app=mcp_app)],
@@ -277,7 +304,10 @@ def main() -> None:
     if args.transport == "http":
         run_http()
     else:
-        mcp.run(transport="stdio")
+        try:
+            mcp.run(transport="stdio")
+        finally:
+            account_profiles.account_profiles.close_all()
 
 
 if __name__ == "__main__":
