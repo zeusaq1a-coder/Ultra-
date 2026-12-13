@@ -79,13 +79,14 @@ class AccountProfileManager:
         key = f"{provider}:{profile_id}"
         if key in self._contexts:
             context = self._contexts[key]
-            if context.pages:
-                page = context.pages[0]
-                if not page.is_closed():
-                    page.goto(_PROVIDER_URLS[provider], wait_until="domcontentloaded")
-                    return {"provider": provider, "profile_id": profile_id,
-                            "browser_open": True, "reused_existing_session": True,
-                            "login_url": _PROVIDER_URLS[provider]}
+            active_page = next((page for page in context.pages if not page.is_closed()), None)
+            if active_page is not None:
+                active_page.goto(_PROVIDER_URLS[provider], wait_until="domcontentloaded")
+                return {"provider": provider, "profile_id": profile_id,
+                        "browser_open": True, "reused_existing_session": True,
+                        "login_url": _PROVIDER_URLS[provider]}
+            context.close()
+            self._contexts.pop(key, None)
         profile_dir = self._profile_dir(provider, profile_id)
         profile_dir.mkdir(parents=True, exist_ok=True)
         metadata_path = self._metadata_path(provider, profile_id)
